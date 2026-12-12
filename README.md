@@ -1,38 +1,81 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/banner-dark.svg">
-  <img alt="PowerTrack: AI-powered electricity monitoring, prediction and savings." src="docs/brand/banner-light.svg" width="100%">
-</picture>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/banner-dark.svg?v=2">
+    <img alt="PowerTrack: AI-powered electricity monitoring, prediction and savings." src="docs/brand/banner-light.svg?v=2" width="100%">
+  </picture>
+</p>
 
-**A hybrid IoT + web + ML project for home energy.** An ESP32 reads voltage, current and power from a PZEM-004T sensor and sends it to a Node.js API; a Python ML service predicts usage and flags abnormal draw, and a React dashboard shows live readings, estimated bills and recommendations — with optional relay control back to the device.
+<h1 align="center">PowerTrack</h1>
 
-![ESP32: IoT](https://img.shields.io/badge/ESP32-IoT-1F1214?logo=espressif) ![Node.js: Express](https://img.shields.io/badge/Node.js-Express-1F1214?logo=nodedotjs) ![React: Vite](https://img.shields.io/badge/React-Vite-1F1214?logo=react) ![PostgreSQL: Supabase](https://img.shields.io/badge/PostgreSQL-Supabase-1F1214?logo=postgresql) ![Python: ML service](https://img.shields.io/badge/Python-ML%20service-1F1214?logo=python)
+<p align="center">Electricity monitoring, prediction and savings for a home: an ESP32 sensor node, a Node.js API, a Python ML service and a React dashboard</p>
 
-|  |  |
-| --- | --- |
+<p align="center">
+  <img src="https://img.shields.io/badge/ESP32-PZEM--004T-E7352C?logo=espressif&logoColor=white" alt="ESP32 and PZEM-004T">
+  <img src="https://img.shields.io/badge/Node.js-Express-339933?logo=nodedotjs&logoColor=white" alt="Node.js and Express">
+  <img src="https://img.shields.io/badge/PostgreSQL-Supabase-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL and Supabase">
+  <img src="https://img.shields.io/badge/FastAPI-ML%20service-009688?logo=fastapi&logoColor=white" alt="FastAPI ML service">
+  <img src="https://img.shields.io/badge/scikit--learn-RandomForest-F7931E?logo=scikitlearn&logoColor=white" alt="scikit-learn">
+  <img src="https://img.shields.io/badge/React-Vite-20232A?logo=react&logoColor=61DAFB" alt="React and Vite">
+  <img src="https://img.shields.io/badge/Wokwi-simulated%20hardware-2E7D32" alt="Wokwi simulation">
+</p>
+
+<p align="center">A showcase build for a university <b>CSE carnival</b>; the hardware runs in a Wokwi simulation.</p>
+
+| | |
+|---|---|
 | **Project plan** | [docs/powertrack-overview.md](docs/powertrack-overview.md) |
 | **Simulator** | [wokwi-powertrack/](wokwi-powertrack) (Wokwi ESP32 sketch) |
-| **Repository** | https://github.com/Turjo101365/powertrack |
+| **Repository** | <https://github.com/Turjo101365/powerTrack> |
 
-**Contents:** [In 30 seconds](#in-30-seconds) · [How it works](#how-it-works) · [Screenshots](#screenshots) · [Tech stack](#tech-stack) · [Quick start](#quick-start) · [Project structure](#project-structure) · [Limitations](#limitations) · [Team](#team)
+<p align="center">
+  <img src="docs/screens/pages/dashboard.webp" width="1200" alt="PowerTrack dashboard">
+</p>
 
-## In 30 seconds
+## Contents
 
-- **The problem.** Households only see electricity use when the bill arrives, with no warning about waste or faulty appliances.
-- **What we built.** Sensor → ESP32 → API → database → ML service → dashboard, with a Wokwi simulation of the hardware.
-- **How we use AI.** A FastAPI service with predict and train endpoints; training uses a RandomForestRegressor on hourly aggregates.
-- **Where it stands.** Showcase build for a CSE carnival. The ML model starts as a heuristic until enough history exists.
+- [Overview](#overview)
+- [Screenshots](#screenshots)
+- [Architecture](#architecture)
+- [Request lifecycle](#request-lifecycle)
+- [Analytics](#analytics)
+- [Quick start](#quick-start)
+- [Configuration](#configuration)
+- [Reliability](#reliability)
+- [Limitations](#limitations)
+- [Security and privacy](#security-and-privacy)
+- [Credits](#credits)
+- [Team](#team)
 
-## How it works
+## Overview
 
-```mermaid
-flowchart LR
-  S["PZEM-004T sensor"] --> E["ESP32<br/>Wi-Fi HTTP"]
-  E --> A["Node.js API"]
-  A --> DB[("PostgreSQL")]
-  A --> M["Python ML service<br/>predict · anomaly"]
-  A --> D["React dashboard<br/>usage · bill · alerts"]
-  D -.->|"optional"| R["Relay control"]
-```
+Households only see their electricity use when the bill arrives, with no warning about waste or a failing appliance. PowerTrack reads voltage, current and power from a PZEM-004T sensor on an ESP32, stores every reading, and turns it into a live dashboard with predictions, bill estimates, anomaly alerts and fault-risk warnings.
+
+Two rules hold everywhere: **readings are validated before they are stored** (finite, non-negative numbers only), and **analytics are simple statistics you can check** — the trained model only takes over once enough history exists.
+
+### Key features
+
+- **Live readings:** voltage, current and power every few seconds from each device.
+- **Usage history:** readings by range, latest values and per-device health.
+- **Predictions:** next-day kWh and peak hours from recent readings.
+- **Anomaly detection:** a reading more than 3 standard deviations from the recent mean is flagged; alerts can be saved.
+- **Fault risk:** over-current and voltage-sag warnings.
+- **Savings:** monthly bill estimate, recommendations, carbon footprint and a solar simulation.
+- **Relay control:** an optional relay command channel, protected by an API key.
+
+### Endpoints
+
+| Method and path | Purpose |
+|---|---|
+| `POST /api/readings` | Store a reading (`device_id`, `voltage`, `current`, `power_watts`) |
+| `GET /api/readings`, `/latest`, `/range`, `/health` | Readings, latest value, a time range, device health |
+| `GET /api/predictions/next-day`, `/peak-hours` | Next-day kWh and peak hours |
+| `POST /api/detect/anomaly`, `GET /api/analytics/zscores` | Anomaly check and z-scores |
+| `GET /api/detect/fault-risk` | Over-current / voltage-sag risk |
+| `GET /api/bill-estimate?tariff=` | Monthly kWh and cost (default tariff 0.12 per kWh) |
+| `GET /api/recommendations`, `GET /api/carbon-footprint` | Saving tips and CO₂ estimate |
+| `POST /api/simulate/solar` | Solar and battery savings simulation |
+| `GET/POST /api/devices`, `GET/POST /api/devices/relay` | Devices and relay commands (POST needs the relay key) |
+| `POST /predict`, `POST /train` (ML service, port 8000) | Prediction and training |
 
 ## Screenshots
 
@@ -43,47 +86,120 @@ Every page, one picture each. Captured from a local run, with readings generated
 <tr><td width="50%" valign="top"><img src="docs/screens/pages/live.webp" alt="Live streams"><br><sub><b>Live streams</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/ai.webp" alt="AI analytics"><br><sub><b>AI analytics</b></sub></td></tr>
 </table>
 
-## Tech stack
+## Architecture
 
-| Layer | Technology |
-| --- | --- |
-| Hardware | ESP32, PZEM-004T, relay (Wokwi simulation in `wokwi-powertrack/`) |
-| Backend | Node.js, Express, pg, ngrok tunnel |
-| ML | Python, FastAPI, scikit-learn |
-| Frontend | React, Vite |
+```mermaid
+flowchart LR
+    S["PZEM-004T sensor"] --> E["ESP32<br/>Wi-Fi HTTP every 5 s"]
+    E -- "POST /api/readings" --> A["Node.js API"]
+    A --> DB[("PostgreSQL<br/>Supabase REST fallback")]
+    A --> M["Python ML service<br/>FastAPI"]
+    A --> D["React dashboard"]
+    E -. "poll every 3 s" .-> R["Relay command"]
+```
+
+| File | Responsibility |
+|---|---|
+| `backend/index.js` | Express API: readings, predictions, anomalies, bill, carbon, solar, devices, relay |
+| `backend/db_schema.sql`, `apply_schema.js` | Tables `readings`, `predictions`, `alerts`, `devices` |
+| `backend/simulate.js` | Generates readings when no meter is attached |
+| `backend/tunnel.js` | ngrok tunnel so the online simulator can reach a local API |
+| `backend/ml_service/app.py`, `train.py` | FastAPI predict / train; RandomForest training script |
+| `frontend/src/App.jsx` | React dashboard |
+| `wokwi-powertrack/` | ESP32 sketch and Wokwi diagram |
+| `docs/` | Overview and phased plan |
+
+## Request lifecycle
+
+One reading, from the meter to the dashboard:
+
+```mermaid
+sequenceDiagram
+    participant E as ESP32
+    participant A as API
+    participant D as Database
+    participant W as Dashboard
+    E->>A: POST /api/readings (voltage, current, power)
+    A->>A: validate: required fields, finite non-negative numbers
+    A->>D: insert (PostgreSQL, or Supabase REST if TCP is unreachable)
+    W->>A: poll latest, predictions, anomaly, fault risk
+    A->>D: recent readings
+    A-->>W: values, z-score, bill estimate
+    E->>A: GET /api/devices/relay
+    A-->>E: relay on / off
+```
+
+## Analytics
+
+| Output | How it is computed |
+|---|---|
+| Next-day kWh | Mean power of the last 500 readings × 24 h ÷ 1000 |
+| Peak hours | Hour of day with the highest mean power over the last 2,000 readings |
+| Anomaly | z = (value − mean) ÷ standard deviation over the last 200 readings; anomaly if z > 3 |
+| Fault risk | High for over-current, medium for a voltage sag, otherwise low |
+| Bill | Daily kWh × 30 × tariff |
+| Carbon | Daily kWh × 0.82 kg CO₂ per kWh |
+| ML service | `heuristic-v1` (mean power × 24) until `train.py` has enough hourly history for a RandomForest |
 
 ## Quick start
 
 ```bash
-cd backend && npm install && node index.js            # API (set DB credentials in .env)
+cd backend && npm install
+cp .env.example .env              # DATABASE_URL (or SUPABASE_URL + SUPABASE_SERVICE_ROLE)
+node apply_schema.js && node index.js        # API on http://localhost:3000
+node simulate.js                             # optional: fake readings
+
 cd backend/ml_service && pip install -r requirements.txt && python -m uvicorn app:app --port 8000
 cd frontend && npm install && npm run dev
 ```
 
-## Project structure
+For the Wokwi sketch, point `API_BASE_URL` at your API (through the Wokwi gateway or an ngrok tunnel); see [wokwi-powertrack/README.md](wokwi-powertrack/README.md).
 
-```text
-backend/            Node.js API, schema (db_schema.sql), simulator (simulate.js)
-backend/ml_service/ FastAPI predict / train service
-frontend/           React dashboard
-wokwi-powertrack/   ESP32 sketch and Wokwi diagram
-docs/               overview and phased plan
-```
+## Configuration
+
+Settings come from `backend/.env`; see `backend/.env.example`.
+
+| Var | Default | Meaning |
+|---|---|---|
+| `DATABASE_URL` | local PostgreSQL | Readings database |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE` | none | REST fallback when PostgreSQL TCP is unreachable |
+| `RELAY_API_KEY` | none | Required for relay commands in production (`X-Relay-Api-Key` or Bearer) |
+| `PORT` | `3000` | API port |
+| `NGROK_AUTHTOKEN` | none | Tunnel for the online simulator |
+
+## Reliability
+
+| Layer | What it does |
+|---|---|
+| Validation | Missing fields return 400; non-finite or negative values return 422 |
+| Storage | PostgreSQL first, Supabase REST as a fallback |
+| Relay | Disabled in production unless a relay key is set |
+| Hardware | The full loop can run with `simulate.js` or the Wokwi sketch, no real meter needed |
 
 ## Limitations
 
-- The ML training script is a placeholder until enough hourly history is collected.
-- Relay control is optional and not enabled by default.
+- The ML service uses a heuristic until enough hourly history exists; the training script is not wired into the API yet.
+- Relay control is optional and off by default.
+- There is no hosted deployment and no automated test suite yet.
+- Screenshots use simulated readings, not a real meter.
+
+## Security and privacy
+
+- Relay commands need an API key in production; never commit `.env`.
+- Use the Supabase service-role key only on the server.
+- Readings stay in your own database.
+
+## Credits
+
+- Hardware simulation on Wokwi; sensor: PZEM-004T on ESP32.
+- Open-source packages: Express, pg, React, Vite, FastAPI, scikit-learn.
+- License: none yet; all rights reserved by the author until one is added.
 
 ## Team
 
 | Name | Role | GitHub |
-| --- | --- | --- |
+|---|---|---|
 | Tanmoy Chowdhury Turjo | Contributor | [@Turjo101365](https://github.com/Turjo101365) |
-
-## Licence
-
-No licence file has been added yet; all rights reserved by the authors until one is.
 
 ---
 
