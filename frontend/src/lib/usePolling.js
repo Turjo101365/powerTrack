@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { request } from './api'
 
-/** Loads an address now and every few seconds. status: loading, ready or unavailable */
+/** Loads an address now and every few seconds; null loads nothing. status: loading, ready or unavailable */
 export function usePolling(path, everyMs = 10000) {
   const [state, setState] = useState({ path: null, data: null, status: 'loading' })
 
@@ -10,6 +10,7 @@ export function usePolling(path, everyMs = 10000) {
     .catch(() => setState(old => ({ path, data: old.path === path ? old.data : null, status: 'unavailable' }))), [path])
 
   useEffect(() => {
+    if (!path) return
     let active = true
     const load = () => request(path)
       .then(data => active && setState({ path, data, status: 'ready' }))
