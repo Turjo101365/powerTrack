@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { formatTime, formatDate, formatNum } from '../lib/format'
+import { downloadCsv } from '../lib/csv'
 import { PowerChart } from '../charts/PowerChart'
 import { ZScoreChart } from '../charts/ZScoreChart'
 
@@ -14,6 +15,12 @@ export function MonitoringPage({ list, latest, isConnected, fetchAll }) {
   const current = latest ? Number(latest.current || 0) : 0
   const watts = latest ? Number(latest.power_watts || 0) : 0
   const pf = (voltage > 0 && current > 0) ? (watts / (voltage * current)).toFixed(2) : '0.98'
+
+  // The rows of the table, with the same filter
+  const exportCsv = () => downloadCsv(`powertrack-readings-${new Date().toISOString().slice(0, 10)}.csv`, [
+    ['recorded_at', 'device_id', 'voltage', 'current', 'power_watts'],
+    ...filtered.map(r => [r.recorded_at, r.device_id, r.voltage, r.current, r.power_watts])
+  ])
 
   const [chartMode, setChartMode] = useState('power') // 'power' | 'zscore' | 'combined'
 
@@ -101,7 +108,7 @@ export function MonitoringPage({ list, latest, isConnected, fetchAll }) {
           </div>
           <div style={{ display: 'flex', gap: 12 }}>
             <input className="form-input-text" style={{ width: 200, padding: '6px 12px' }} placeholder="Search Device ID..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
-            <button className="btn btn-secondary btn-sm" onClick={() => alert('Exporting CSV telemetry data...')}>📥 Export CSV</button>
+            <button className="btn btn-secondary btn-sm" onClick={exportCsv} disabled={!filtered.length}>📥 Export CSV</button>
           </div>
         </div>
 
