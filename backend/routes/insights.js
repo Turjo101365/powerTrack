@@ -125,9 +125,7 @@ router.get('/api/recommendations', async (req, res) => {
 // Phase 6.1: Carbon Footprint Tracking
 router.get('/api/carbon-footprint', async (req, res) => {
   try {
-    const readings = await getRecentReadings(500);
-    const avgPower = mean(readings.map(r => Number(r.power_watts || 0)));
-    const dailyKwh = (avgPower * 24) / 1000;
+    const { predicted_kwh: dailyKwh } = await calculateNextDayPrediction();
     const gridFactor = 0.82; // kg CO2 per kWh
     const dailyCo2Kg = dailyKwh * gridFactor;
     const weeklyCo2Kg = dailyCo2Kg * 7;
