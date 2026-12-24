@@ -78,3 +78,9 @@ test('switching the relay needs the key', async () => {
   assert.equal(body.state.relay_state, 'OFF');
   assert.equal((await call('GET', '/api/devices/relay')).body.relay_state, 'OFF');
 });
+
+test('the z-score series runs from oldest to newest', async () => {
+  store([['2026-12-01T00:00:00Z', 100], ['2026-12-01T01:00:00Z', 200], ['2026-12-01T02:00:00Z', 300]]);
+  const { body } = await call('GET', '/api/analytics/zscores');
+  assert.deepEqual(body.points.map(p => p.power_watts), [100, 200, 300]);
+});
