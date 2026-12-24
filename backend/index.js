@@ -5,6 +5,7 @@ const { pool, SUPABASE_URL, SUPABASE_KEY, DATA_FILES } = require('./config');
 const { rateLimiter } = require('./middleware/rateLimiter');
 const { relayAuthorization } = require('./middleware/relayAuthorization');
 const { finiteNumber, mean, stddev } = require('./lib/numbers');
+const { parseJsonLog, parseLogLines, getRecentReadings, saveAlert } = require('./lib/store');
 
 const app = express();
 // Hosts such as Render put one proxy in front; without this every visitor would share its address
@@ -15,17 +16,6 @@ app.use(express.json({ limit: '50kb' }));
 const fetch = global.fetch || require('node-fetch');
 
 app.use(rateLimiter);
-
-function parseJsonLog(filePath, limit) {
-  if (!fs.existsSync(filePath)) return [];
-  const lines = fs.readFileSync(filePath, 'utf8').trim().split('\n').filter(Boolean);
-  const selected = lines.slice(-limit);
-  return selected.map(l => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
-}
-
-function parseLogLines(limit) {
-  return parseJsonLog(DATA_FILES.readings, limit);
-}
 
 app.get('/', (req, res) => {
   res.json({
@@ -186,34 +176,6 @@ app.get('/api/readings/health', async (req, res) => {
     return res.status(503).json({ ok: false, storage: 'postgres', error: 'Database unavailable' });
   }
 });
-
-// Helper: get recent readings (ascending by recorded_at)
-async function getRecentReadings(limit = 500) {
-  if (pool) {
-    const { rows } = await pool.query('SELECT * FROM readings ORDER BY recorded_at DESC LIMIT $1', [limit]);
-    return rows.reverse();
-  }
-  // The log file is already oldest first
-  return parseLogLines(limit);
-}
-
-async function savePrediction(predType, value, predicted_for) {
-  const row = { prediction_type: predType, predicted_value: value, predicted_for: predicted_for, created_at: new Date().toISOString() };
-  if (pool) {
-    await pool.query('INSERT INTO predictions(prediction_type, predicted_value, predicted_for, created_at) VALUES($1,$2,$3,$4)', [row.prediction_type, row.predicted_value, row.predicted_for, row.created_at]);
-    return;
-  }
-  fs.appendFileSync(DATA_FILES.predictions, JSON.stringify(row) + '\n');
-}
-
-async function saveAlert(device_id, description, severity='low') {
-  const row = { device_id, description, severity, detected_at: new Date().toISOString() };
-  if (pool) {
-    await pool.query('INSERT INTO alerts(device_id, description, severity, detected_at) VALUES($1,$2,$3,$4)', [row.device_id, row.description, row.severity, row.detected_at]);
-    return;
-  }
-  fs.appendFileSync(DATA_FILES.alerts, JSON.stringify(row) + '\n');
-}
 
 async function calculateNextDayPrediction() {
   const readings = await getRecentReadings(500);
