@@ -15,13 +15,13 @@ function parseLogLines(limit) {
 }
 
 // Helper: get recent readings (ascending by recorded_at)
-async function getRecentReadings(limit = 500) {
+async function getRecentReadings(limit = 500, device_id = null) {
   if (pool) {
-    const { rows } = await pool.query('SELECT * FROM readings ORDER BY recorded_at DESC LIMIT $1', [limit]);
+    const { rows } = await pool.query('SELECT * FROM readings WHERE $2::text IS NULL OR device_id = $2 ORDER BY recorded_at DESC LIMIT $1', [limit, device_id]);
     return rows.reverse();
   }
   // The log file is already oldest first
-  return parseLogLines(limit);
+  return device_id ? parseLogLines(Infinity).filter(r => r.device_id === device_id).slice(-limit) : parseLogLines(limit);
 }
 
 async function savePrediction(predType, value, predicted_for) {

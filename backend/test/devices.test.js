@@ -49,3 +49,11 @@ test('the peak hour is the hour with the highest load of all devices together', 
   const { body } = await call('GET', '/api/predictions/peak-hours');
   assert.deepEqual([body.peak_hours, body.maxAvg], [[10], 1200]);
 });
+
+test('a strong device among weak ones is no anomaly', async () => {
+  const rows = Array.from({ length: 40 }, (_, i) => ['fridge', minutesAgo(60 - i), 100 + (i % 3)]);
+  await store([...rows, ...[4, 3, 2].map(n => ['kettle', minutesAgo(n), 2000 + n])]);
+  assert.equal((await call('POST', '/api/detect/anomaly', {})).body.isAnomaly, false);
+  await store([['fridge', minutesAgo(1), 600]]);
+  assert.deepEqual([(await call('POST', '/api/detect/anomaly', {})).body].map(a => [a.device_id, a.isAnomaly]), [['fridge', true]]);
+});
