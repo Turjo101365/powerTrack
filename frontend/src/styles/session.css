@@ -1,0 +1,18 @@
+/* ===== SIGN IN ===== */
+.sign-in {
+  margin: auto;
+  width: min(360px, calc(100vw - 32px));
+  padding: 24px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.sign-in::backdrop { background: rgba(15, 23, 42, 0.4); }
+.sign-in .form-field { margin-top: 20px; }
+
+.sign-in-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
