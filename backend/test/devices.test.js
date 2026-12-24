@@ -34,3 +34,18 @@ test('a device that sends readings is listed even if nobody registered it', asyn
   const [device] = await list();
   assert.deepEqual([device.device_id, device.registered_at, device.online], ['esp32-main-01', null, true]);
 });
+
+test('forecast, bill and carbon count all devices together', async () => {
+  // Two devices that take turns sending: together they draw 1100 W, not the average of 550 W
+  await store([3, 2, 1].flatMap(n => [['ac', minutesAgo(2 * n), 1000], ['fridge', minutesAgo(2 * n - 1), 100]]));
+  assert.equal((await call('GET', '/api/predictions/next-day')).body.predicted_kwh, 26.4);
+  assert.equal(Math.round((await call('GET', '/api/bill-estimate?tariff=1')).body.estimate), 792);
+  assert.equal((await call('GET', '/api/carbon-footprint')).body.dailyKwh, 26.4);
+});
+
+test('the peak hour is the hour with the highest load of all devices together', async () => {
+  // Dhaka is 6 hours ahead: at 10:00 two devices draw 600 W each, at 15:00 one draws 900 W
+  await store([['ac', '2026-12-01T04:00:00Z', 600], ['heater', '2026-12-01T04:01:00Z', 600], ['ac', '2026-12-01T09:00:00Z', 900]]);
+  const { body } = await call('GET', '/api/predictions/peak-hours');
+  assert.deepEqual([body.peak_hours, body.maxAvg], [[10], 1200]);
+});

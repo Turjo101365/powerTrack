@@ -3,11 +3,17 @@ const { HOME_TIME_ZONE } = require('../config');
 const { getRecentReadings } = require('./store');
 const { mean, stddev } = require('./numbers');
 
+/** Power of the whole home: the average of each device, added up. Devices send their readings one after another, so an average over all of them would be the load of a single device. */
+function totalPower(readings) {
+  const devices = new Map();
+  for (const r of readings) devices.set(r.device_id, [...(devices.get(r.device_id) || []), Number(r.power_watts || 0)]);
+  return [...devices.values()].reduce((sum, watts) => sum + mean(watts), 0);
+}
+
 async function calculateNextDayPrediction() {
   const readings = await getRecentReadings(500);
   if (!readings.length) return { predicted_kwh: 0 };
-  const avgPower = mean(readings.map(r => Number(r.power_watts || 0)));
-  return { predicted_kwh: (avgPower * 24) / 1000 };
+  return { predicted_kwh: (totalPower(readings) * 24) / 1000 };
 }
 
 // The hour on the clock at home, whatever time zone the server runs in (hosts use UTC)
@@ -18,8 +24,8 @@ async function calculatePeakHours() {
   const readings = await getRecentReadings(2000);
   if (!readings.length) return { peak_hours: [] };
   const hours = Array.from({ length: 24 }, () => []);
-  readings.forEach(r => hours[hourOfDay(r.recorded_at)].push(Number(r.power_watts || 0)));
-  const avgByHour = hours.map(hourReadings => mean(hourReadings));
+  readings.forEach(r => hours[hourOfDay(r.recorded_at)].push(r));
+  const avgByHour = hours.map(totalPower);
   const maxAvg = Math.max(...avgByHour);
   return { peak_hours: avgByHour.map((value, hour) => value === maxAvg ? hour : null).filter(hour => hour !== null), maxAvg };
 }
