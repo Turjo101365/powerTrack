@@ -33,3 +33,11 @@ test('impossible commands are refused', async () => {
   for (const body of [{}, { relay_state: 'maybe' }, { control_mode: 'x' }, { relay_state: 'ON', device_id: 'x'.repeat(51) }, { relay_state: 'ON', device_id: 7 }])
     assert.equal((await call('POST', '/api/devices/relay', body, key)).status, 400);
 });
+
+test('the device list shows the state of every relay', async () => {
+  await call('POST', '/api/devices', { device_id: 'fridge' });
+  await call('POST', '/api/devices', { device_id: 'ac' });
+  await call('POST', '/api/devices/relay', { device_id: 'ac', relay_state: 'OFF', control_mode: 'MANUAL' }, key);
+  const devices = (await call('GET', '/api/devices')).body.map(d => [d.device_id, d.relay_state, d.control_mode]).sort();
+  assert.deepEqual(devices, [['ac', 'OFF', 'MANUAL'], ['fridge', 'ON', 'AUTO']]);
+});
