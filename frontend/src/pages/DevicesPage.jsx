@@ -11,15 +11,17 @@ export function DevicesPage() {
   const [busy, setBusy] = useState(null)
   const [error, setError] = useState(null)
 
-  /** Runs a change for one device and shows the new state, or why it was refused */
+  /** Runs a change for one device and shows the new state, or why it was refused. True when it worked. */
   async function change(device, path, options) {
     setBusy(device.device_id)
     setError(null)
     try {
       await request(path, options)
       await reload()
+      return true
     } catch (err) {
       setError(`${device.label || device.device_id}: ${err.message}`)
+      return false
     } finally {
       setBusy(null)
     }
@@ -29,6 +31,8 @@ export function DevicesPage() {
     method: 'POST',
     body: { device_id: device.device_id, relay_state: device.relay_state === 'ON' ? 'OFF' : 'ON', control_mode: 'MANUAL', triggered_by: 'user-dashboard' }
   })
+
+  const setLimit = (device, max_watts) => change(device, `/devices/${encodeURIComponent(device.device_id)}/limit`, { method: 'PUT', body: { max_watts } })
 
   return (
     <>
@@ -45,7 +49,7 @@ export function DevicesPage() {
 
         {error && <div className="notice error" role="alert">{error}</div>}
         {devices?.length
-          ? <DeviceTable devices={devices} busy={busy} onSwitch={switchRelay} />
+          ? <DeviceTable devices={devices} busy={busy} onSwitch={switchRelay} onLimit={setLimit} />
           : <TelemetryDataState status={status === 'ready' ? 'empty' : status} height={180} label="device list" />}
       </div>
 
