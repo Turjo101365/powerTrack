@@ -29,7 +29,7 @@ async function stop() {
 
 /** Forgets everything that was stored */
 async function reset() {
-  if (pool) return pool.query('TRUNCATE readings, predictions, alerts, devices');
+  if (pool) return pool.query('TRUNCATE readings, predictions, alerts, devices, relay_states');
   for (const file of fs.readdirSync(dir)) fs.rmSync(path.join(dir, file));
 }
 
