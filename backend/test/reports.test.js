@@ -38,3 +38,11 @@ test('a month without readings is empty and a wrong month is refused', async () 
   assert.equal((await report('')).days.length > 0, true);
   for (const query of ['month=2026-13', 'month=november', 'month=2026-11&tariff=-1']) assert.equal((await call('GET', `/api/reports/monthly?${query}`)).status, 400);
 });
+
+test('the month can be downloaded for a spreadsheet', async () => {
+  await store([['ac', '2026-11-01T04:00:00Z', 1000], ['ac', '2026-11-01T05:00:00Z', 1000]]);
+  const { headers, body } = await call('GET', '/api/reports/monthly?month=2026-11&tariff=10&format=csv');
+  assert.match(headers.get('content-disposition'), /powertrack-2026-11\.csv/);
+  const lines = body.trim().split('\r\n');
+  assert.deepEqual([lines.length, lines[0], lines[1], lines.at(-1)], [32, 'day,kwh,cost', '2026-11-01,1,10', 'total,1,10']);
+});
