@@ -236,8 +236,8 @@ async function getRecentReadings(limit = 500) {
     const { rows } = await pool.query('SELECT * FROM readings ORDER BY recorded_at DESC LIMIT $1', [limit]);
     return rows.reverse();
   }
-  // fallback to file
-  return parseLogLines(limit).reverse();
+  // The log file is already oldest first
+  return parseLogLines(limit);
 }
 
 async function savePrediction(predType, value, predicted_for) {
