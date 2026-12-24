@@ -1,3 +1,4 @@
+import { LimitField } from './LimitField'
 import { formatNum, formatTime, formatDate } from '../lib/format'
 
 const lastSeen = time => {
@@ -6,7 +7,7 @@ const lastSeen = time => {
 }
 
 /* ===== All devices with their load and relay ===== */
-export function DeviceTable({ devices, busy, onSwitch }) {
+export function DeviceTable({ devices, busy, onSwitch, onLimit }) {
   return (
     <div className="table-responsive">
       <table className="custom-table">
@@ -14,6 +15,7 @@ export function DeviceTable({ devices, busy, onSwitch }) {
           <tr>
             <th>Device</th>
             <th>Load</th>
+            <th>Alert Above</th>
             <th>Last Reading</th>
             <th>Status</th>
             <th>Mode</th>
@@ -29,6 +31,7 @@ export function DeviceTable({ devices, busy, onSwitch }) {
                 {!d.registered_at && <div className="device-id">Not registered yet</div>}
               </td>
               <td>{d.online ? `${formatNum(d.power_watts, 0)} W` : '—'}</td>
+              <td><LimitField device={d} onSave={onLimit} /></td>
               <td>{lastSeen(d.last_seen)}</td>
               <td><span className={`nav-badge ${d.online ? 'green' : 'amber'}`}>{d.online ? 'Online' : 'Offline'}</span></td>
               <td><span className={`nav-badge ${d.control_mode === 'AUTO' ? 'blue' : 'amber'}`}>{d.control_mode}</span></td>
