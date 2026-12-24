@@ -13,6 +13,12 @@ async function getRelay(device_id = MAIN_DEVICE) {
   return stored || { device_id, relay_state: 'ON', control_mode: 'AUTO', last_action_by: 'system', last_updated: null };
 }
 
+/** Map of device_id to its stored relay state */
+async function getRelays() {
+  const rows = pool ? (await pool.query('SELECT device_id, relay_state, control_mode FROM relay_states')).rows : parseJsonLog(DATA_FILES.relays, Infinity);
+  return new Map(rows.map(row => [row.device_id, row]));
+}
+
 /** Changes the relay state ('ON' or 'OFF'), the control mode ('AUTO' or 'MANUAL'), or both */
 async function setRelay(device_id = MAIN_DEVICE, { relay_state, control_mode, last_action_by }) {
   const before = await getRelay(device_id);
@@ -36,4 +42,4 @@ async function setRelay(device_id = MAIN_DEVICE, { relay_state, control_mode, la
   return row;
 }
 
-module.exports = { getRelay, setRelay };
+module.exports = { getRelay, getRelays, setRelay };
