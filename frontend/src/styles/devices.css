@@ -1,0 +1,31 @@
+/* ===== DEVICES ===== */
+.device-name {
+  font-weight: 700;
+  color: var(--brand-primary-light);
+}
+
+.device-id {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* Two short texts must not wrap in the middle */
+.device-name, .device-id { white-space: nowrap; }
+
+.register-device { max-width: 440px; }
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* Result of an action */
+.notice {
+  margin: 12px 0;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+}
+
+.notice.success { background: var(--emerald-bg); color: #047857; }
+.notice.error { background: var(--rose-bg); color: #b91c1c; }
