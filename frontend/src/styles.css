@@ -1,67 +1,6 @@
 /* ===== PowerTrack Executive Design System ===== */
 
-:root {
-  /* Crisp Light Palette */
-  --bg-app: #f8fafc;
-  --bg-sidebar: #ffffff;
-  --bg-header: #ffffff;
-  --bg-card: #ffffff;
-  --bg-card-hover: #f1f5f9;
-  --bg-elevated: #f8fafc;
-  --bg-accent-subtle: #eff6ff;
-
-  /* Primary & Accent Palette */
-  --brand-primary: #1e40af;       /* Deep executive blue */
-  --brand-primary-light: #3b82f6; /* Electric blue */
-  --brand-gradient: linear-gradient(135deg, #1e40af 0%, #3b82f6 50%, #6366f1 100%);
-  
-  --emerald-main: #059669;
-  --emerald-bg: #ecfdf5;
-  --emerald-border: #a7f3d0;
-
-  --amber-main: #d97706;
-  --amber-bg: #fffbeb;
-  --amber-border: #fde68a;
-
-  --rose-main: #dc2626;
-  --rose-bg: #fef2f2;
-  --rose-border: #fecaca;
-
-  --indigo-main: #4f46e5;
-  --indigo-bg: #eef2ff;
-  --indigo-border: #c7d2fe;
-
-  --cyan-main: #0891b2;
-  --cyan-bg: #ecfeff;
-
-  /* Neutral Text */
-  --text-title: #0f172a;       /* Slate 900 */
-  --text-body: #334155;        /* Slate 700 */
-  --text-muted: #64748b;       /* Slate 500 */
-  --text-subtle: #94a3b8;      /* Slate 400 */
-
-  /* Borders & Divider */
-  --border-color: #e2e8f0;     /* Slate 200 */
-  --border-focus: #93c5fd;
-
-  /* Shadows */
-  --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --shadow-sm: 0 1px 3px 0 rgba(15, 23, 42, 0.06), 0 1px 2px -1px rgba(15, 23, 42, 0.06);
-  --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
-  --shadow-lg: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
-  --shadow-glow: 0 0 20px rgba(59, 130, 246, 0.15);
-
-  /* Border Radius */
-  --radius-xs: 6px;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-pill: 9999px;
-
-  /* Typography */
-  --font-heading: 'Plus Jakarta Sans', -apple-system, sans-serif;
-  --font-body: 'Inter', -apple-system, sans-serif;
-}
+@import './styles/tokens.css';
 
 /* ===== Base Reset ===== */
 *, *::before, *::after {
