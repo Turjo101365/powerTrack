@@ -14,7 +14,8 @@ const DATA_FILES = {
   predictions: path.join(DATA_DIR, 'predictions.log'),
   alerts: path.join(DATA_DIR, 'alerts.log'),
   devices: path.join(DATA_DIR, 'devices.log'),
-  relays: path.join(DATA_DIR, 'relays.log')
+  relays: path.join(DATA_DIR, 'relays.log'),
+  limits: path.join(DATA_DIR, 'limits.log')
 };
 
 if (pool) {

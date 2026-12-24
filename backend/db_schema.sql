@@ -49,3 +49,8 @@ CREATE TABLE IF NOT EXISTS relay_states (
     last_action_by VARCHAR(50),
     last_updated TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE TABLE IF NOT EXISTS device_limits (
+    device_id VARCHAR(50) PRIMARY KEY,
+    max_watts FLOAT NOT NULL
+);

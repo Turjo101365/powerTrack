@@ -1,14 +1,17 @@
 // Stored alerts: raising, listing and closing them
 const fs = require('fs');
 const { pool, DATA_FILES } = require('../config');
-const { parseJsonLog } = require('./store');
+const { parseJsonLog, saveAlert } = require('./store');
+const { getLimits } = require('./limits');
+
+const LIMIT_ALERT = 'Load above the limit';
 
 /** Newest first. With open = true only alerts that nobody closed yet */
 async function listAlerts({ open = false, limit = 100 } = {}) {
   if (pool) {
     const { rows } = await pool.query(
       `SELECT id::text, device_id, description, severity, detected_at, resolved_at FROM alerts
-       ${open ? 'WHERE resolved_at IS NULL' : ''} ORDER BY detected_at DESC, id DESC LIMIT $1`, [limit]);
+       ${open ? 'WHERE resolved_at IS NULL' : ''} ORDER BY detected_at DESC, id DESC LIMIT $1`, [Number.isFinite(limit) ? limit : null]);
     return rows;
   }
   const alerts = new Map();
@@ -32,4 +35,18 @@ async function resolveAlert(id) {
   return true;
 }
 
-module.exports = { listAlerts, resolveAlert };
+/** Raises an alert when a reading is above the limit of its device. One at a time: the next one comes after this one is closed. */
+async function checkLimit({ device_id, power_watts }) {
+  try {
+    const max = (await getLimits()).get(device_id);
+    if (max == null || power_watts <= max) return;
+    const open = await listAlerts({ open: true, limit: Infinity });
+    if (open.some(a => a.device_id === device_id && a.description.startsWith(LIMIT_ALERT))) return;
+    await saveAlert(device_id, `${LIMIT_ALERT}: ${power_watts} W, the limit is ${max} W`, 'high');
+  } catch (err) {
+    // The reading itself still has to be stored
+    console.error('Limit check failed:', err.message || err);
+  }
+}
+
+module.exports = { listAlerts, resolveAlert, checkLimit };

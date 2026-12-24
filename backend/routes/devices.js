@@ -4,6 +4,8 @@ const fs = require('fs');
 const { pool, DATA_FILES } = require('../config');
 const { listDevices } = require('../lib/devices');
 const { getRelay, setRelay } = require('../lib/relays');
+const { setLimit } = require('../lib/limits');
+const { finiteNumber } = require('../lib/numbers');
 const { relayAuthorization } = require('../middleware/relayAuthorization');
 
 const router = express.Router();
@@ -59,6 +61,22 @@ router.post('/api/devices', async (req, res) => {
     return res.json({ ok: true, stored: 'file', device: row });
   } catch (err) {
     console.error('POST /api/devices error', err);
+    return res.status(500).json({ error: 'internal' });
+  }
+});
+
+// PUT /api/devices/:device_id/limit { max_watts }: a load above this raises an alert; null removes the limit
+router.put('/api/devices/:device_id/limit', relayAuthorization, async (req, res) => {
+  try {
+    const { device_id } = req.params;
+    const max_watts = req.body?.max_watts === null ? null : finiteNumber(req.body?.max_watts);
+    if (!isDeviceId(device_id) || (req.body?.max_watts !== null && !(max_watts > 0))) {
+      return res.status(400).json({ error: 'max_watts must be a positive number, or null to remove the limit' });
+    }
+    await setLimit(device_id, max_watts);
+    return res.json({ ok: true, device_id, max_watts });
+  } catch (err) {
+    console.error('PUT /api/devices/:device_id/limit error', err);
     return res.status(500).json({ error: 'internal' });
   }
 });
