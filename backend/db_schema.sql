@@ -39,3 +39,11 @@ CREATE TABLE IF NOT EXISTS devices (
     current_state VARCHAR(10) DEFAULT 'on',
     registered_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE TABLE IF NOT EXISTS relay_states (
+    device_id VARCHAR(50) PRIMARY KEY,
+    relay_state VARCHAR(3) NOT NULL,
+    control_mode VARCHAR(6) NOT NULL,
+    last_action_by VARCHAR(50),
+    last_updated TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

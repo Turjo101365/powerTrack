@@ -3,9 +3,11 @@ const express = require('express');
 const fs = require('fs');
 const { pool, DATA_FILES } = require('../config');
 const { listDevices } = require('../lib/devices');
+const { getRelay, setRelay } = require('../lib/relays');
 const { relayAuthorization } = require('../middleware/relayAuthorization');
 
 const router = express.Router();
+const isDeviceId = value => typeof value === 'string' && value.trim() !== '' && value.length <= 50;
 
 // Phase 7: Device registration used by the dashboard and Wokwi sensor nodes
 router.get('/api/devices', async (req, res) => {
@@ -61,34 +63,30 @@ router.post('/api/devices', async (req, res) => {
   }
 });
 
-// Phase 7: Automation & Smart Relay Command Handling (ESP32 Polling & Manual Override)
-let relayControllerState = {
-  device_id: 'esp32-main-01',
-  relay_state: 'ON',       // 'ON' or 'OFF'
-  control_mode: 'AUTO',    // 'AUTO' or 'MANUAL'
-  last_action_by: 'system',
-  last_updated: new Date().toISOString()
-};
-
-// ESP32 queries current relay command state
-router.get('/api/devices/relay', (req, res) => {
-  return res.json(relayControllerState);
+// GET /api/devices/relay?device_id=... The ESP32 asks for its command here
+router.get('/api/devices/relay', async (req, res) => {
+  try {
+    const { device_id } = req.query;
+    if (device_id != null && !isDeviceId(device_id)) return res.status(400).json({ error: 'device_id must be 50 characters or fewer' });
+    return res.json(await getRelay(device_id));
+  } catch (err) {
+    console.error('GET /api/devices/relay error', err);
+    return res.status(500).json({ error: 'internal' });
+  }
 });
 
-// Dashboard or AI automation changes relay state
-router.post('/api/devices/relay', relayAuthorization, (req, res) => {
+// The dashboard or an automation changes the relay of one device
+router.post('/api/devices/relay', relayAuthorization, async (req, res) => {
   try {
-    const { relay_state, control_mode, triggered_by } = req.body || {};
+    const { device_id, relay_state, control_mode, triggered_by } = req.body || {};
+    if (device_id != null && !isDeviceId(device_id)) return res.status(400).json({ error: 'device_id must be 50 characters or fewer' });
     const relay = relay_state == null ? null : String(relay_state).toUpperCase();
     const mode = control_mode == null ? null : String(control_mode).toUpperCase();
     if ((relay == null && mode == null) || (relay != null && !['ON', 'OFF'].includes(relay)) || (mode != null && !['AUTO', 'MANUAL'].includes(mode))) {
       return res.status(400).json({ error: 'Send relay_state (ON or OFF), control_mode (AUTO or MANUAL), or both' });
     }
-    if (relay) relayControllerState.relay_state = relay;
-    if (mode) relayControllerState.control_mode = mode;
-    relayControllerState.last_action_by = typeof triggered_by === 'string' && triggered_by.trim() ? triggered_by.trim().slice(0, 50) : 'user';
-    relayControllerState.last_updated = new Date().toISOString();
-    return res.json({ ok: true, state: relayControllerState });
+    const last_action_by = typeof triggered_by === 'string' && triggered_by.trim() ? triggered_by.trim().slice(0, 50) : 'user';
+    return res.json({ ok: true, state: await setRelay(device_id ?? undefined, { relay_state: relay, control_mode: mode, last_action_by }) });
   } catch (err) {
     console.error('POST /api/devices/relay error', err);
     return res.status(500).json({ error: 'internal' });
