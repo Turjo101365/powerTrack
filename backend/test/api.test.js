@@ -84,3 +84,9 @@ test('the z-score series runs from oldest to newest', async () => {
   const { body } = await call('GET', '/api/analytics/zscores');
   assert.deepEqual(body.points.map(p => p.power_watts), [100, 200, 300]);
 });
+
+test('peak hours are given in Dhaka time', async () => {
+  store([['2026-12-01T03:00:00Z', 100], ['2026-12-01T14:30:00Z', 900], ['2026-12-01T18:10:00Z', 200]]);
+  const { body } = await call('GET', '/api/predictions/peak-hours');
+  assert.deepEqual(body.peak_hours, [20]);
+});

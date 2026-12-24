@@ -268,11 +268,15 @@ async function calculateNextDayPrediction() {
   return { predicted_kwh: (avgPower * 24) / 1000 };
 }
 
+// The hour on the clock at home, whatever time zone the server runs in (hosts use UTC)
+const homeHour = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: process.env.HOME_TIME_ZONE || 'Asia/Dhaka' });
+const hourOfDay = time => Number(homeHour.format(new Date(time)));
+
 async function calculatePeakHours() {
   const readings = await getRecentReadings(2000);
   if (!readings.length) return { peak_hours: [] };
   const hours = Array.from({ length: 24 }, () => []);
-  readings.forEach(r => hours[new Date(r.recorded_at).getHours()].push(Number(r.power_watts || 0)));
+  readings.forEach(r => hours[hourOfDay(r.recorded_at)].push(Number(r.power_watts || 0)));
   const avgByHour = hours.map(hourReadings => mean(hourReadings));
   const maxAvg = Math.max(...avgByHour);
   return { peak_hours: avgByHour.map((value, hour) => value === maxAvg ? hour : null).filter(hour => hour !== null), maxAvg };
