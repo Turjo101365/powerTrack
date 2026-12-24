@@ -13,38 +13,4 @@
 @import './styles/forms.css';
 @import './styles/charts.css';
 @import './styles/zscore.css';
-
-/* ===== Responsive adjustments ===== */
-@media (max-width: 1100px) {
-  .section-grid {
-    grid-template-columns: 1fr;
-  }
-  .dashboard-telemetry-grid {
-    grid-template-columns: 1fr;
-  }
-  .telemetry-pie-panel {
-    padding: 20px 0 0;
-    border-top: 1px solid var(--border-color);
-    border-left: none;
-  }
-}
-
-@media (max-width: 768px) {
-  .sidebar {
-    transform: translateX(-100%);
-  }
-  .main-wrapper {
-    margin-left: 0;
-  }
-  .page-container {
-    padding: 20px 16px;
-  }
-  .hero-banner {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 20px;
-  }
-  .usage-stat-grid {
-    grid-template-columns: 1fr;
-  }
-}
+@import './styles/responsive.css';
