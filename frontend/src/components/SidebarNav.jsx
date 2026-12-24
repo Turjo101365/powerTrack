@@ -47,7 +47,7 @@ export function SidebarNav({ page, setPage, isConnected }) {
               {isConnected ? 'Grid Online' : 'Offline Mode'}
             </div>
             <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-              {isConnected ? 'PZEM-004T Connected' : 'Check API Server'}
+              {isConnected ? 'API and storage reachable' : 'Check API Server'}
             </div>
           </div>
         </div>
