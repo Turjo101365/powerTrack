@@ -30,6 +30,7 @@ app.use(require('./routes/insights'));
 app.use(require('./routes/tools'));
 app.use(require('./routes/devices'));
 app.use(require('./routes/reports'));
+app.use(require('./routes/alerts'));
 
 const port = process.env.PORT || 3000;
 
