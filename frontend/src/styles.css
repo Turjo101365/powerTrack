@@ -10,45 +10,7 @@
 @import './styles/controls.css';
 @import './styles/tables.css';
 @import './styles/recommendations.css';
-
-/* ===== Form Controls ===== */
-.form-field {
-  margin-bottom: 16px;
-}
-
-.form-label {
-  display: block;
-  font-family: var(--font-heading);
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--text-title);
-  margin-bottom: 6px;
-}
-
-.form-input-text, .form-select {
-  width: 100%;
-  padding: 11px 14px;
-  background: #ffffff;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  font-family: var(--font-body);
-  font-size: 0.88rem;
-  color: var(--text-title);
-  outline: none;
-  transition: all 0.2s ease;
-}
-
-.form-input-text:focus, .form-select:focus {
-  border-color: var(--brand-primary-light);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
-}
-
-/* ===== Range Slider ===== */
-.custom-slider {
-  width: 100%;
-  accent-color: var(--brand-primary-light);
-  cursor: pointer;
-}
+@import './styles/forms.css';
 
 /* ===== Modern Chart & Graph Enhancements ===== */
 .modern-chart-wrapper {
