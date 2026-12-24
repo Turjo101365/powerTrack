@@ -3,6 +3,7 @@ const express = require('express');
 const fs = require('fs');
 const { pool, SUPABASE_URL, SUPABASE_KEY, DATA_FILES } = require('../config');
 const { parseLogLines } = require('../lib/store');
+const { checkLimit } = require('../lib/alerts');
 const { finiteNumber } = require('../lib/numbers');
 
 const router = express.Router();
@@ -34,6 +35,8 @@ router.post('/api/readings', async (req, res) => {
       power_watts: p,
       recorded_at: new Date().toISOString()
     };
+
+    await checkLimit(row);
 
     if (pool) {
       try {
