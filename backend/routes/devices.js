@@ -2,7 +2,7 @@
 const express = require('express');
 const fs = require('fs');
 const { pool, DATA_FILES } = require('../config');
-const { parseJsonLog } = require('../lib/store');
+const { listDevices } = require('../lib/devices');
 const { relayAuthorization } = require('../middleware/relayAuthorization');
 
 const router = express.Router();
@@ -10,15 +10,8 @@ const router = express.Router();
 // Phase 7: Device registration used by the dashboard and Wokwi sensor nodes
 router.get('/api/devices', async (req, res) => {
   try {
-    const limit = Math.min(Math.max(parseInt(req.query.limit || '100', 10), 1), 500);
-    if (pool) {
-      const { rows } = await pool.query(
-        'SELECT device_id, label, relay_pin, is_essential, current_state, registered_at FROM devices ORDER BY registered_at DESC NULLS LAST, id DESC LIMIT $1',
-        [limit]
-      );
-      return res.json(rows);
-    }
-    return res.json(parseJsonLog(DATA_FILES.devices, limit).reverse());
+    const limit = Math.min(Math.max(parseInt(req.query.limit || '100', 10) || 100, 1), 500);
+    return res.json(await listDevices(limit));
   } catch (err) {
     console.error('GET /api/devices error', err);
     return res.status(500).json({ error: 'internal' });
