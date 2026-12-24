@@ -5,7 +5,7 @@ node_modules/
 *.log
 
 # env
-**/ .env
+.env
 **/.env
 
 # Build outputs
@@ -15,3 +15,6 @@ build/
 # Editor
 .vscode/
 .DS_Store
+
+# Saved command output
+*_output*.txt
