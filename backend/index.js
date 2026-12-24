@@ -1,8 +1,9 @@
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
-const { pool, SUPABASE_URL, SUPABASE_KEY, RELAY_API_KEY, DATA_FILES } = require('./config');
+const { pool, SUPABASE_URL, SUPABASE_KEY, DATA_FILES } = require('./config');
 const { rateLimiter } = require('./middleware/rateLimiter');
+const { relayAuthorization } = require('./middleware/relayAuthorization');
 
 const app = express();
 // Hosts such as Render put one proxy in front; without this every visitor would share its address
@@ -18,20 +19,6 @@ function finiteNumber(value) {
   if (value === '' || value == null) return null;
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : null;
-}
-
-function relayAuthorization(req, res, next) {
-  if (process.env.NODE_ENV === 'production' && !RELAY_API_KEY) {
-    return res.status(503).json({ error: 'Relay control is not configured' });
-  }
-  if (!RELAY_API_KEY) return next();
-
-  const bearerToken = req.get('authorization')?.replace(/^Bearer\s+/i, '');
-  const providedKey = req.get('x-relay-api-key') || bearerToken;
-  if (providedKey !== RELAY_API_KEY) {
-    return res.status(401).json({ error: 'Unauthorized relay control request' });
-  }
-  next();
 }
 
 function parseJsonLog(filePath, limit) {
