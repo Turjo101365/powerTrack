@@ -1,7 +1,6 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react'
 import { formatTime, formatDate, formatNum } from './lib/format'
-
-const API = '/api'
+import { API } from './lib/api'
 
 /* ===== Responsive Container Hook ===== */
 function useContainerWidth(ref, defaultWidth = 800) {
