@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { formatNum } from '../lib/format'
 import { UsageReportChart } from '../charts/UsageReportChart'
+import { MonthlyReport } from '../components/MonthlyReport'
 import { SensorDatalogReport } from '../components/SensorDatalogReport'
 
 /* ===== 6. COST & TARIFF REPORTS PAGE ===== */
@@ -42,6 +43,8 @@ export function ReportsPage({ bill, pred }) {
           </div>
         </div>
       </div>
+
+      <MonthlyReport tariff={tariffRate} />
     </div>
   )
 }
