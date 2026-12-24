@@ -451,7 +451,12 @@ app.get('/api/detect/fault-risk', async (req, res) => {
 // Phase 6.3: Solar & Battery What-If Simulator
 app.post('/api/simulate/solar', (req, res) => {
   try {
-    const { solar_kw = 3, battery_kwh = 5, tariff = 0.12 } = req.body || {};
+    const body = req.body || {};
+    const [solar_kw, battery_kwh, tariff] = [['solar_kw', 3], ['battery_kwh', 5], ['tariff', 0.12]]
+      .map(([key, fallback]) => (body[key] == null ? fallback : finiteNumber(body[key])));
+    if ([solar_kw, battery_kwh, tariff].some(value => value == null || value < 0)) {
+      return res.status(400).json({ error: 'solar_kw, battery_kwh and tariff must be finite non-negative numbers' });
+    }
     const solarGenerationKwhDaily = solar_kw * 4.2; // 4.2 peak sun hours
     const monthlySolarKwh = solarGenerationKwhDaily * 30;
     const monthlySavingsDollars = monthlySolarKwh * tariff;
@@ -548,13 +553,14 @@ app.get('/api/devices/relay', (req, res) => {
 app.post('/api/devices/relay', relayAuthorization, (req, res) => {
   try {
     const { relay_state, control_mode, triggered_by } = req.body || {};
-    if (relay_state && ['ON', 'OFF'].includes(relay_state.toUpperCase())) {
-      relayControllerState.relay_state = relay_state.toUpperCase();
+    const relay = relay_state == null ? null : String(relay_state).toUpperCase();
+    const mode = control_mode == null ? null : String(control_mode).toUpperCase();
+    if ((relay == null && mode == null) || (relay != null && !['ON', 'OFF'].includes(relay)) || (mode != null && !['AUTO', 'MANUAL'].includes(mode))) {
+      return res.status(400).json({ error: 'Send relay_state (ON or OFF), control_mode (AUTO or MANUAL), or both' });
     }
-    if (control_mode && ['AUTO', 'MANUAL'].includes(control_mode.toUpperCase())) {
-      relayControllerState.control_mode = control_mode.toUpperCase();
-    }
-    relayControllerState.last_action_by = triggered_by || 'user';
+    if (relay) relayControllerState.relay_state = relay;
+    if (mode) relayControllerState.control_mode = mode;
+    relayControllerState.last_action_by = typeof triggered_by === 'string' && triggered_by.trim() ? triggered_by.trim().slice(0, 50) : 'user';
     relayControllerState.last_updated = new Date().toISOString();
     return res.json({ ok: true, state: relayControllerState });
   } catch (err) {

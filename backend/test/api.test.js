@@ -90,3 +90,20 @@ test('peak hours are given in Dhaka time', async () => {
   const { body } = await call('GET', '/api/predictions/peak-hours');
   assert.deepEqual(body.peak_hours, [20]);
 });
+
+test('unknown relay commands are refused and change nothing', async () => {
+  const key = { 'x-relay-api-key': 'relay-key' };
+  await call('POST', '/api/devices/relay', { relay_state: 'ON', control_mode: 'AUTO' }, key);
+  for (const bad of [{}, { relay_state: 'MAYBE' }, { relay_state: 1 }, { relay_state: 'OFF', control_mode: 'X' }]) {
+    assert.equal((await call('POST', '/api/devices/relay', bad, key)).status, 400);
+  }
+  const { body } = await call('GET', '/api/devices/relay');
+  assert.deepEqual([body.relay_state, body.control_mode], ['ON', 'AUTO']);
+});
+
+test('the solar simulator accepts only sensible numbers', async () => {
+  const { body } = await call('POST', '/api/simulate/solar', { solar_kw: '2', tariff: 10 });
+  assert.equal(Math.round(body.monthlySavingsDollars), 2520);
+  assert.equal((await call('POST', '/api/simulate/solar', { solar_kw: -3 })).status, 400);
+  assert.equal((await call('POST', '/api/simulate/solar', { tariff: 'cheap' })).status, 400);
+});
