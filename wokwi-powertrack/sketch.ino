@@ -110,7 +110,7 @@ void registerDevice() {
 }
 
 void pollRelayCommand() {
-  String url = endpoint("/api/devices/relay");
+  String url = endpoint("/api/devices/relay") + "?device_id=" + DEVICE_ID;
   HTTPClient http;
   if (!beginHttp(http, url)) {
     Serial.print("Relay poll ");
