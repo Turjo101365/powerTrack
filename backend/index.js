@@ -25,6 +25,7 @@ app.get('/', (req, res) => {
   });
 });
 
+app.use(require('./routes/auth'));
 app.use(require('./routes/readings'));
 app.use(require('./routes/insights'));
 app.use(require('./routes/tools'));
