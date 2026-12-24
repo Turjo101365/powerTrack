@@ -29,3 +29,8 @@
 
 .notice.success { background: var(--emerald-bg); color: #047857; }
 .notice.error { background: var(--rose-bg); color: #b91c1c; }
+
+.device-picker {
+  max-width: 320px;
+  margin-bottom: 20px;
+}

@@ -1,11 +1,20 @@
 import { useState } from 'react'
 import { formatTime, formatDate, formatNum } from '../lib/format'
 import { downloadCsv } from '../lib/csv'
+import { usePolling } from '../lib/usePolling'
+import { DevicePicker } from '../components/DevicePicker'
 import { PowerChart } from '../charts/PowerChart'
 import { ZScoreChart } from '../charts/ZScoreChart'
 
 /* ===== 2. LIVE MONITORING PAGE ===== */
-export function MonitoringPage({ list, latest, isConnected, fetchAll }) {
+export function MonitoringPage({ list: allReadings, latest: newest, isConnected, fetchAll }) {
+  // '' shows all devices together
+  const [device, setDevice] = useState('')
+  const own = usePolling(device ? `/readings?limit=50&device_id=${encodeURIComponent(device)}` : null)
+  const list = device ? [...(own.data || [])].reverse() : allReadings
+  const latest = device ? list.at(-1) : newest
+  const refresh = () => (device ? own.reload() : fetchAll())
+
   const [searchTerm, setSearchTerm] = useState('')
   const [limit, setLimit] = useState(50)
 
@@ -26,6 +35,8 @@ export function MonitoringPage({ list, latest, isConnected, fetchAll }) {
 
   return (
     <div>
+      <DevicePicker value={device} onChange={setDevice} />
+
       {/* Gauge Cards */}
       <div className="kpi-grid">
         <div className="kpi-card">
@@ -72,7 +83,7 @@ export function MonitoringPage({ list, latest, isConnected, fetchAll }) {
                 📊 Dual View
               </button>
             </div>
-            <button className="btn btn-secondary btn-sm" onClick={fetchAll}>🔄 Refresh</button>
+            <button className="btn btn-secondary btn-sm" onClick={refresh}>🔄 Refresh</button>
           </div>
         </div>
 
