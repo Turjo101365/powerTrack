@@ -1,0 +1,8 @@
+/* ===== ALERTS ===== */
+.nav-badge.rose { background: var(--rose-bg); color: #b91c1c; }
+
+.alerts-empty {
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--text-muted);
+}

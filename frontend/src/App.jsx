@@ -8,6 +8,7 @@ import { MonitoringPage } from './pages/MonitoringPage'
 import { PredictionsPage } from './pages/PredictionsPage'
 import { RecommendationsPage } from './pages/RecommendationsPage'
 import { DevicesPage } from './pages/DevicesPage'
+import { AlertsPage } from './pages/AlertsPage'
 import { ReportsPage } from './pages/ReportsPage'
 
 /* ===== MAIN APP SHELL ===== */
@@ -25,6 +26,8 @@ export default function App() {
   const [currentTime, setCurrentTime] = useState(new Date())
 
   const { data: session, reload: reloadSession } = usePolling('/auth/me', 60000)
+
+  const { data: openAlerts, reload: reloadAlerts } = usePolling('/alerts?status=open')
 
   const fetchAll = useCallback(() => {
     fetch(`${API}/readings/health`)
@@ -67,6 +70,7 @@ export default function App() {
     predictions: 'AI Analytics & Forecasts',
     recommendations: 'AI Recommendations & Actions',
     devices: 'IoT Node & Relay Management',
+    alerts: 'Alerts',
     reports: 'Usage & Cost Reports'
   }
 
@@ -76,12 +80,13 @@ export default function App() {
     predictions: 'Machine learning prediction models, solar simulation, and safety risk evaluation',
     recommendations: 'Prioritized insights to cut monthly bill and mitigate overload risks',
     devices: 'Control smart relays, register sensors, and configure load thresholds',
+    alerts: 'Devices above their limit, faults and anomalies',
     reports: 'Present day, 7/15/30-day usage tracking, custom rate simulation, and bill estimates'
   }
 
   return (
     <div className="app-container">
-      <SidebarNav page={page} setPage={setPage} isConnected={isConnected} />
+      <SidebarNav page={page} setPage={setPage} isConnected={isConnected} openAlerts={openAlerts?.length || 0} />
 
       <div className="main-wrapper">
         <header className="top-header">
@@ -115,6 +120,10 @@ export default function App() {
 
           {page === 'devices' && (
             <DevicesPage />
+          )}
+
+          {page === 'alerts' && (
+            <AlertsPage onChange={reloadAlerts} />
           )}
 
           {page === 'reports' && (
