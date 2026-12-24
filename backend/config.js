@@ -21,4 +21,7 @@ if (pool) {
   pool.on('error', err => console.error('Postgres pool error:', err.message || err));
 }
 
-module.exports = { pool, SUPABASE_URL, SUPABASE_KEY, RELAY_API_KEY, DATA_FILES };
+// Days and hours follow the clock at home, whatever time zone the server runs in (hosts use UTC)
+const HOME_TIME_ZONE = process.env.HOME_TIME_ZONE || 'Asia/Dhaka';
+
+module.exports = { pool, HOME_TIME_ZONE, SUPABASE_URL, SUPABASE_KEY, RELAY_API_KEY, DATA_FILES };
