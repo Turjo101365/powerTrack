@@ -46,6 +46,9 @@
   border: 1px solid var(--border-color);
 }
 
+/* Shown on phones only */
+.top-header .menu-button { display: none; }
+
 /* ===== Page View Content ===== */
 .page-container {
   padding: 32px;

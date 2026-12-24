@@ -14,6 +14,9 @@ import { ReportsPage } from './pages/ReportsPage'
 /* ===== MAIN APP SHELL ===== */
 export default function App() {
   const [page, setPage] = useState('home')
+  // Only matters on phones, where the menu slides in
+  const [menuOpen, setMenuOpen] = useState(false)
+  const openPage = name => { setPage(name); setMenuOpen(false) }
   const [latest, setLatest] = useState(null)
   const [list, setList] = useState([])
   const [pred, setPred] = useState(null)
@@ -86,17 +89,20 @@ export default function App() {
 
   return (
     <div className="app-container">
-      <SidebarNav page={page} setPage={setPage} isConnected={isConnected} openAlerts={openAlerts?.length || 0} />
+      <SidebarNav page={page} setPage={openPage} open={menuOpen} isConnected={isConnected} openAlerts={openAlerts?.length || 0} />
+
+      {menuOpen && <div className="menu-backdrop" onClick={() => setMenuOpen(false)} />}
 
       <div className="main-wrapper">
         <header className="top-header">
+          <button className="btn btn-secondary btn-sm menu-button" aria-label="Menu" aria-expanded={menuOpen} aria-controls="sidebar" onClick={() => setMenuOpen(!menuOpen)}>☰</button>
           <div className="header-title-area">
             <h2>{titles[page]}</h2>
             <p>{subtitles[page]}</p>
           </div>
           <div className="header-controls">
             <div className="clock-pill">🕒 {currentTime.toLocaleTimeString()}</div>
-            <button className="btn btn-secondary btn-sm" onClick={fetchAll}>🔄 Refresh Data</button>
+            <button className="btn btn-secondary btn-sm" aria-label="Refresh data" onClick={fetchAll}>🔄 <span className="btn-label">Refresh Data</span></button>
             <SessionButton session={session} onChange={reloadSession} />
           </div>
         </header>
