@@ -2,6 +2,7 @@ const express = require('express');
 const fs = require('fs');
 const path = require('path');
 const { pool, SUPABASE_URL, SUPABASE_KEY, RELAY_API_KEY, DATA_FILES } = require('./config');
+const { rateLimiter } = require('./middleware/rateLimiter');
 
 const app = express();
 // Hosts such as Render put one proxy in front; without this every visitor would share its address
@@ -11,25 +12,7 @@ app.use(express.json({ limit: '50kb' }));
 
 const fetch = global.fetch || require('node-fetch');
 
-// Simple in-memory rate limiter (per-IP, minute window)
-const rateMap = new Map();
-function rateLimiter(req, res, next){
-  const ip = req.ip || 'unknown';
-  const now = Date.now();
-  const entry = rateMap.get(ip) || { count: 0, ts: now };
-  if (now - entry.ts > 60_000) { entry.count = 0; entry.ts = now; }
-  entry.count++;
-  rateMap.set(ip, entry);
-  if (entry.count > 300) return res.status(429).json({ error: 'rate limit exceeded' });
-  next();
-}
 app.use(rateLimiter);
-
-// Forget visitors whose minute is over, so the list does not grow for as long as the server runs
-setInterval(() => {
-  const now = Date.now();
-  for (const [ip, entry] of rateMap) if (now - entry.ts > 60_000) rateMap.delete(ip);
-}, 60_000).unref();
 
 function finiteNumber(value) {
   if (value === '' || value == null) return null;
