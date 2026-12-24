@@ -14,7 +14,7 @@ export function MonitoringPage({ list, latest, isConnected, fetchAll }) {
   const voltage = latest ? Number(latest.voltage || 0) : 0
   const current = latest ? Number(latest.current || 0) : 0
   const watts = latest ? Number(latest.power_watts || 0) : 0
-  const pf = (voltage > 0 && current > 0) ? (watts / (voltage * current)).toFixed(2) : '0.98'
+  const pf = (voltage > 0 && current > 0) ? Math.min(1, watts / (voltage * current)).toFixed(2) : '—'
 
   // The rows of the table, with the same filter
   const exportCsv = () => downloadCsv(`powertrack-readings-${new Date().toISOString().slice(0, 10)}.csv`, [

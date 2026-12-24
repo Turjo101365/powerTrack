@@ -6,7 +6,7 @@ import { SensorDatalogReport } from '../components/SensorDatalogReport'
 /* ===== 6. COST & TARIFF REPORTS PAGE ===== */
 export function ReportsPage({ bill, pred }) {
   const [tariffRate, setTariffRate] = useState(0.12)
-  const dailyKwh = pred ? Number(pred.predicted_kwh || 0) : 12.5
+  const dailyKwh = pred ? Number(pred.predicted_kwh || 0) : 0
   const monthlyEst = (dailyKwh * 30 * tariffRate).toFixed(2)
 
   return (

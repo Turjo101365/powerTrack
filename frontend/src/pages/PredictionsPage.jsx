@@ -7,7 +7,7 @@ export function PredictionsPage({ pred, peakHours, anomaly, bill, list = [] }) {
   const [solarCapacity, setSolarCapacity] = useState(3) // kW
   const [batterySize, setBatterySize] = useState(5) // kWh
 
-  const dailyKwh = pred ? Number(pred.predicted_kwh || 0) : 12.5
+  const dailyKwh = pred ? Number(pred.predicted_kwh || 0) : 0
   const solarGenKwh = solarCapacity * 4.2 // approx 4.2 peak sun hours
   const netKwh = Math.max(0, dailyKwh - solarGenKwh)
   const monthlySavings = (solarGenKwh * 30 * 0.12).toFixed(2)
@@ -28,7 +28,7 @@ export function PredictionsPage({ pred, peakHours, anomaly, bill, list = [] }) {
         <div className="kpi-card">
           <div className="kpi-header"><span className="kpi-title">24h Forecast Consumption</span><div className="kpi-icon-badge indigo">🧠</div></div>
           <div className="kpi-value">{formatNum(dailyKwh, 2)} <span className="kpi-unit">kWh</span></div>
-          <div className="kpi-footer"><span className="kpi-trend-pill up">96.4% Acc</span><span>Random Forest</span></div>
+          <div className="kpi-footer"><span className="kpi-trend-pill neutral">Estimate</span><span>Recent average load × 24 h</span></div>
         </div>
         <div className="kpi-card">
           <div className="kpi-header"><span className="kpi-title">Baseline Mean Load (μ)</span><div className="kpi-icon-badge blue">📊</div></div>
@@ -42,8 +42,8 @@ export function PredictionsPage({ pred, peakHours, anomaly, bill, list = [] }) {
         </div>
         <div className="kpi-card">
           <div className="kpi-header"><span className="kpi-title">CO₂ Footprint (Est.)</span><div className="kpi-icon-badge emerald">🌱</div></div>
-          <div className="kpi-value">{(dailyKwh * 0.85).toFixed(1)} <span className="kpi-unit">kg CO₂</span></div>
-          <div className="kpi-footer"><span className="kpi-trend-pill up">Clean Grid</span><span>Green Index</span></div>
+          <div className="kpi-value">{(dailyKwh * 0.82).toFixed(1)} <span className="kpi-unit">kg CO₂</span></div>
+          <div className="kpi-footer"><span className="kpi-trend-pill neutral">Per day</span><span>0.82 kg CO₂ per kWh</span></div>
         </div>
       </div>
 

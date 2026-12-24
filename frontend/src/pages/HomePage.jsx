@@ -8,6 +8,7 @@ import { UsageReportChart } from '../charts/UsageReportChart'
 export function HomePage({ latest, list, pred, bill, peakHours, recs, anomaly, isConnected, telemetryStatus, setPage }) {
   const currentW = latest ? Number(latest.power_watts || 0) : 0
   const voltage = latest ? Number(latest.voltage || 0) : 0
+  const voltageOk = Math.abs(voltage - 230) <= 23 // 230 V plus or minus 10%
   const currentA = latest ? Number(latest.current || 0) : 0
   const devicePower = list.reduce((groups, reading) => {
     const id = reading.device_id || 'esp-pzem-01'
@@ -42,8 +43,8 @@ export function HomePage({ latest, list, pred, bill, peakHours, recs, anomaly, i
         </div>
         <div className="hero-metrics">
           <div className="hero-pill">
-            <div className="hero-pill-value">98.4%</div>
-            <div className="hero-pill-label">Grid Efficiency</div>
+            <div className="hero-pill-value">{peakHours?.peak_hours?.length ? `${peakHours.peak_hours[0]}:00` : '—'}</div>
+            <div className="hero-pill-label">Peak Hour</div>
           </div>
           <div className="hero-pill">
             <div className="hero-pill-value">${bill ? formatNum(bill.estimate, 2) : '0.00'}</div>
@@ -79,8 +80,8 @@ export function HomePage({ latest, list, pred, bill, peakHours, recs, anomaly, i
             {pred ? formatNum(pred.predicted_kwh, 2) : '—'} <span className="kpi-unit">kWh</span>
           </div>
           <div className="kpi-footer">
-            <span className="kpi-trend-pill up">96.4% Acc</span>
-            <span style={{ color: 'var(--text-muted)' }}>Random Forest Model</span>
+            <span className="kpi-trend-pill neutral">Estimate</span>
+            <span style={{ color: 'var(--text-muted)' }}>Recent average load × 24 h</span>
           </div>
         </div>
 
@@ -93,7 +94,7 @@ export function HomePage({ latest, list, pred, bill, peakHours, recs, anomaly, i
             {formatNum(voltage, 1)}<span className="kpi-unit">V</span> / {formatNum(currentA, 2)}<span className="kpi-unit">A</span>
           </div>
           <div className="kpi-footer">
-            <span className="kpi-trend-pill up">Stable 50Hz</span>
+            <span className={`kpi-trend-pill ${voltage && !voltageOk ? 'down' : 'up'}`}>{!voltage ? 'No reading' : voltageOk ? 'Voltage normal' : 'Voltage out of range'}</span>
             <span style={{ color: 'var(--text-muted)' }}>PZEM-004T</span>
           </div>
         </div>
