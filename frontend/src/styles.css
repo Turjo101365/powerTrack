@@ -4,73 +4,7 @@
 @import './styles/base.css';
 @import './styles/sidebar.css';
 @import './styles/shell.css';
-
-/* ===== Hero Section (Home Page) ===== */
-.hero-banner {
-  background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 50%, #3b82f6 100%);
-  border-radius: var(--radius-lg);
-  padding: 32px 36px;
-  color: #ffffff;
-  margin-bottom: 28px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  box-shadow: var(--shadow-md);
-  position: relative;
-  overflow: hidden;
-}
-
-.hero-banner::after {
-  content: '⚡';
-  position: absolute;
-  right: -20px;
-  bottom: -30px;
-  font-size: 180px;
-  opacity: 0.08;
-  pointer-events: none;
-}
-
-.hero-content h1 {
-  color: #ffffff;
-  font-size: 1.75rem;
-  font-weight: 800;
-  margin-bottom: 8px;
-}
-
-.hero-content p {
-  color: rgba(255, 255, 255, 0.85);
-  font-size: 0.95rem;
-  max-width: 580px;
-}
-
-.hero-metrics {
-  display: flex;
-  gap: 20px;
-}
-
-.hero-pill {
-  background: rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  padding: 12px 20px;
-  border-radius: var(--radius-md);
-  text-align: center;
-}
-
-.hero-pill-value {
-  font-family: var(--font-heading);
-  font-size: 1.4rem;
-  font-weight: 800;
-  color: #ffffff;
-}
-
-.hero-pill-label {
-  font-size: 0.72rem;
-  color: rgba(255, 255, 255, 0.8);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  font-weight: 600;
-}
+@import './styles/hero.css';
 
 /* ===== KPI Cards Grid ===== */
 .kpi-grid {
