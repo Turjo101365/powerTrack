@@ -1,8 +1,7 @@
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
-const { Pool } = require('pg');
-require('dotenv').config();
+const { pool, SUPABASE_URL, SUPABASE_KEY, RELAY_API_KEY, DATA_FILES } = require('./config');
 
 const app = express();
 // Hosts such as Render put one proxy in front; without this every visitor would share its address
@@ -10,23 +9,7 @@ if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
 app.disable('x-powered-by');
 app.use(express.json({ limit: '50kb' }));
 
-const pool = process.env.DATABASE_URL ? new Pool({ connectionString: process.env.DATABASE_URL }) : null;
 const fetch = global.fetch || require('node-fetch');
-const SUPABASE_URL = process.env.SUPABASE_URL;
-const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE || process.env.SUPABASE_KEY;
-const RELAY_API_KEY = process.env.RELAY_API_KEY;
-// Where readings go when there is no database
-const DATA_DIR = process.env.DATA_DIR || __dirname;
-const DATA_FILES = {
-  readings: path.join(DATA_DIR, 'readings.log'),
-  predictions: path.join(DATA_DIR, 'predictions.log'),
-  alerts: path.join(DATA_DIR, 'alerts.log'),
-  devices: path.join(DATA_DIR, 'devices.log')
-};
-
-if (pool) {
-  pool.on('error', err => console.error('Postgres pool error:', err.message || err));
-}
 
 // Simple in-memory rate limiter (per-IP, minute window)
 const rateMap = new Map();
