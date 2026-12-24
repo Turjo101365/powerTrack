@@ -4,6 +4,7 @@ const path = require('path');
 const { pool, SUPABASE_URL, SUPABASE_KEY, DATA_FILES } = require('./config');
 const { rateLimiter } = require('./middleware/rateLimiter');
 const { relayAuthorization } = require('./middleware/relayAuthorization');
+const { finiteNumber, mean, stddev } = require('./lib/numbers');
 
 const app = express();
 // Hosts such as Render put one proxy in front; without this every visitor would share its address
@@ -14,12 +15,6 @@ app.use(express.json({ limit: '50kb' }));
 const fetch = global.fetch || require('node-fetch');
 
 app.use(rateLimiter);
-
-function finiteNumber(value) {
-  if (value === '' || value == null) return null;
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : null;
-}
 
 function parseJsonLog(filePath, limit) {
   if (!fs.existsSync(filePath)) return [];
@@ -219,9 +214,6 @@ async function saveAlert(device_id, description, severity='low') {
   }
   fs.appendFileSync(DATA_FILES.alerts, JSON.stringify(row) + '\n');
 }
-
-function mean(arr) { if (!arr.length) return 0; return arr.reduce((a,b)=>a+b,0)/arr.length }
-function stddev(arr){ if (arr.length<2) return 0; const m=mean(arr); return Math.sqrt(arr.reduce((s,x)=>s+(x-m)*(x-m),0)/(arr.length-1)); }
 
 async function calculateNextDayPrediction() {
   const readings = await getRecentReadings(500);
