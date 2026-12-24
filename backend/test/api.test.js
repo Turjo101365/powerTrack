@@ -107,3 +107,9 @@ test('the solar simulator accepts only sensible numbers', async () => {
   assert.equal((await call('POST', '/api/simulate/solar', { solar_kw: -3 })).status, 400);
   assert.equal((await call('POST', '/api/simulate/solar', { tariff: 'cheap' })).status, 400);
 });
+
+test('a visitor is stopped after 300 requests in a minute', async () => {
+  let last;
+  for (let i = 0; i < 301; i += 1) last = await call('GET', '/api/devices/relay');
+  assert.equal(last.status, 429);
+});

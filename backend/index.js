@@ -5,7 +5,10 @@ const { Pool } = require('pg');
 require('dotenv').config();
 
 const app = express();
-app.use(express.json());
+// Hosts such as Render put one proxy in front; without this every visitor would share its address
+if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
+app.disable('x-powered-by');
+app.use(express.json({ limit: '50kb' }));
 
 const pool = process.env.DATABASE_URL ? new Pool({ connectionString: process.env.DATABASE_URL }) : null;
 const fetch = global.fetch || require('node-fetch');
@@ -28,7 +31,7 @@ if (pool) {
 // Simple in-memory rate limiter (per-IP, minute window)
 const rateMap = new Map();
 function rateLimiter(req, res, next){
-  const ip = req.ip || req.headers['x-forwarded-for'] || req.connection.remoteAddress || 'unknown';
+  const ip = req.ip || 'unknown';
   const now = Date.now();
   const entry = rateMap.get(ip) || { count: 0, ts: now };
   if (now - entry.ts > 60_000) { entry.count = 0; entry.ts = now; }
@@ -38,6 +41,12 @@ function rateLimiter(req, res, next){
   next();
 }
 app.use(rateLimiter);
+
+// Forget visitors whose minute is over, so the list does not grow for as long as the server runs
+setInterval(() => {
+  const now = Date.now();
+  for (const [ip, entry] of rateMap) if (now - entry.ts > 60_000) rateMap.delete(ip);
+}, 60_000).unref();
 
 function finiteNumber(value) {
   if (value === '' || value == null) return null;
