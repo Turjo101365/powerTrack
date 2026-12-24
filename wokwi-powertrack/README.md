@@ -7,7 +7,7 @@ This folder contains a drop-in Wokwi ESP32 project that connects a simulated ene
 - Connects to Wokwi WiFi using `Wokwi-GUEST`
 - Registers the node through `POST /api/devices`
 - Sends telemetry every 5 seconds to `POST /api/readings`
-- Polls relay commands every 3 seconds from `GET /api/devices/relay`
+- Polls relay commands every 3 seconds from `GET /api/devices/relay?device_id=esp32-main-01`, so every node follows its own relay
 - Uses the potentiometer as the simulated load level
 - Uses the green LED as the simulated relay output
 
