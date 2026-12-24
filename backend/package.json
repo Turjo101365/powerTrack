@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node index.js",
     "tunnel": "node tunnel.js",
-    "apply-schema": "node apply_schema.js"
+    "apply-schema": "node apply_schema.js",
+    "test": "node --test test/*.test.js"
   },
   "dependencies": {
     "@ngrok/ngrok": "^1.7.0",

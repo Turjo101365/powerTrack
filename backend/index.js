@@ -12,11 +12,13 @@ const fetch = global.fetch || require('node-fetch');
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE || process.env.SUPABASE_KEY;
 const RELAY_API_KEY = process.env.RELAY_API_KEY;
+// Where readings go when there is no database
+const DATA_DIR = process.env.DATA_DIR || __dirname;
 const DATA_FILES = {
-  readings: path.join(__dirname, 'readings.log'),
-  predictions: path.join(__dirname, 'predictions.log'),
-  alerts: path.join(__dirname, 'alerts.log'),
-  devices: path.join(__dirname, 'devices.log')
+  readings: path.join(DATA_DIR, 'readings.log'),
+  predictions: path.join(DATA_DIR, 'predictions.log'),
+  alerts: path.join(DATA_DIR, 'alerts.log'),
+  devices: path.join(DATA_DIR, 'devices.log')
 };
 
 if (pool) {
@@ -589,4 +591,6 @@ async function startServer() {
   });
 }
 
-startServer();
+if (require.main === module) startServer();
+
+module.exports = { app };
