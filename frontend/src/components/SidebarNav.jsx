@@ -1,5 +1,5 @@
 /* ===== Sidebar Navigation Component ===== */
-export function SidebarNav({ page, setPage, isConnected }) {
+export function SidebarNav({ page, setPage, isConnected, openAlerts }) {
   return (
     <aside className="sidebar">
       <div className="sidebar-header">
@@ -33,6 +33,10 @@ export function SidebarNav({ page, setPage, isConnected }) {
         <div className="nav-group-title">Management</div>
         <div className={`nav-link ${page === 'devices' ? 'active' : ''}`} onClick={() => setPage('devices')}>
           <span className="nav-icon">🔌</span> IoT Devices
+        </div>
+        <div className={`nav-link ${page === 'alerts' ? 'active' : ''}`} onClick={() => setPage('alerts')}>
+          <span className="nav-icon">🔔</span> Alerts
+          {openAlerts > 0 && <span className="nav-badge rose">{openAlerts}</span>}
         </div>
         <div className={`nav-link ${page === 'reports' ? 'active' : ''}`} onClick={() => setPage('reports')}>
           <span className="nav-icon">💰</span> Cost & Tariff
