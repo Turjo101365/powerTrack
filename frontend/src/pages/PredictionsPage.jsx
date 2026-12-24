@@ -3,7 +3,11 @@ import { formatNum } from '../lib/format'
 import { ZScoreChart } from '../charts/ZScoreChart'
 
 /* ===== 3. AI PREDICTIONS & ANALYTICS PAGE ===== */
-export function PredictionsPage({ pred, peakHours, anomaly, bill, list = [] }) {
+export function PredictionsPage({ pred, peakHours, anomaly, bill, list: allReadings = [] }) {
+  // Mean and z-score only make sense for one device: the one that sent the last reading
+  const device = allReadings.at(-1)?.device_id
+  const list = allReadings.filter(r => r.device_id === device)
+
   const [solarCapacity, setSolarCapacity] = useState(3) // kW
   const [batterySize, setBatterySize] = useState(5) // kWh
 
@@ -54,7 +58,7 @@ export function PredictionsPage({ pred, peakHours, anomaly, bill, list = [] }) {
             <span className="panel-icon">🛡️</span>
             <div>
               <h3 className="panel-title">Z-Score Statistical Anomaly & Outlier Detection</h3>
-              <div className="panel-subtitle">Real-time standard deviation metric mapping: detects high-draw surges & safety hazards</div>
+              <div className="panel-subtitle">{device ? `Readings of ${device}: ` : ''}detects high-draw surges & safety hazards</div>
             </div>
           </div>
         </div>
