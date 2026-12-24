@@ -1,7 +1,7 @@
 /* ===== Sidebar Navigation Component ===== */
-export function SidebarNav({ page, setPage, isConnected, openAlerts }) {
+export function SidebarNav({ page, setPage, isConnected, openAlerts, open }) {
   return (
-    <aside className="sidebar">
+    <aside className={`sidebar ${open ? 'open' : ''}`} id="sidebar">
       <div className="sidebar-header">
         <div className="brand-icon">⚡</div>
         <div>
@@ -12,35 +12,35 @@ export function SidebarNav({ page, setPage, isConnected, openAlerts }) {
 
       <nav className="sidebar-nav">
         <div className="nav-group-title">Main Menu</div>
-        <div className={`nav-link ${page === 'home' ? 'active' : ''}`} onClick={() => setPage('home')}>
+        <button className={`nav-link ${page === 'home' ? 'active' : ''}`} aria-current={page === 'home' ? 'page' : undefined} onClick={() => setPage('home')}>
           <span className="nav-icon">🏠</span> Overview Home
-        </div>
-        <div className={`nav-link ${page === 'monitoring' ? 'active' : ''}`} onClick={() => setPage('monitoring')}>
+        </button>
+        <button className={`nav-link ${page === 'monitoring' ? 'active' : ''}`} aria-current={page === 'monitoring' ? 'page' : undefined} onClick={() => setPage('monitoring')}>
           <span className="nav-icon">📈</span> Live Monitoring
           <span className="nav-badge green">Live</span>
-        </div>
+        </button>
 
         <div className="nav-group-title">AI Intelligence</div>
-        <div className={`nav-link ${page === 'predictions' ? 'active' : ''}`} onClick={() => setPage('predictions')}>
+        <button className={`nav-link ${page === 'predictions' ? 'active' : ''}`} aria-current={page === 'predictions' ? 'page' : undefined} onClick={() => setPage('predictions')}>
           <span className="nav-icon">🧠</span> AI Analytics
           <span className="nav-badge blue">ML</span>
-        </div>
-        <div className={`nav-link ${page === 'recommendations' ? 'active' : ''}`} onClick={() => setPage('recommendations')}>
+        </button>
+        <button className={`nav-link ${page === 'recommendations' ? 'active' : ''}`} aria-current={page === 'recommendations' ? 'page' : undefined} onClick={() => setPage('recommendations')}>
           <span className="nav-icon">💡</span> Insights & Actions
           <span className="nav-badge amber">Save</span>
-        </div>
+        </button>
 
         <div className="nav-group-title">Management</div>
-        <div className={`nav-link ${page === 'devices' ? 'active' : ''}`} onClick={() => setPage('devices')}>
+        <button className={`nav-link ${page === 'devices' ? 'active' : ''}`} aria-current={page === 'devices' ? 'page' : undefined} onClick={() => setPage('devices')}>
           <span className="nav-icon">🔌</span> IoT Devices
-        </div>
-        <div className={`nav-link ${page === 'alerts' ? 'active' : ''}`} onClick={() => setPage('alerts')}>
+        </button>
+        <button className={`nav-link ${page === 'alerts' ? 'active' : ''}`} aria-current={page === 'alerts' ? 'page' : undefined} onClick={() => setPage('alerts')}>
           <span className="nav-icon">🔔</span> Alerts
           {openAlerts > 0 && <span className="nav-badge rose">{openAlerts}</span>}
-        </div>
-        <div className={`nav-link ${page === 'reports' ? 'active' : ''}`} onClick={() => setPage('reports')}>
+        </button>
+        <button className={`nav-link ${page === 'reports' ? 'active' : ''}`} aria-current={page === 'reports' ? 'page' : undefined} onClick={() => setPage('reports')}>
           <span className="nav-icon">💰</span> Cost & Tariff
-        </div>
+        </button>
       </nav>
 
       <div className="sidebar-footer">
