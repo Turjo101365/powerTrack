@@ -1,5 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react'
 import { API } from './lib/api'
+import { usePolling } from './lib/usePolling'
+import { SessionButton } from './components/SessionButton'
 import { SidebarNav } from './components/SidebarNav'
 import { HomePage } from './pages/HomePage'
 import { MonitoringPage } from './pages/MonitoringPage'
@@ -21,6 +23,8 @@ export default function App() {
   const [isConnected, setIsConnected] = useState(true)
   const [telemetryStatus, setTelemetryStatus] = useState('loading')
   const [currentTime, setCurrentTime] = useState(new Date())
+
+  const { data: session, reload: reloadSession } = usePolling('/auth/me', 60000)
 
   const fetchAll = useCallback(() => {
     fetch(`${API}/readings/health`)
@@ -88,6 +92,7 @@ export default function App() {
           <div className="header-controls">
             <div className="clock-pill">🕒 {currentTime.toLocaleTimeString()}</div>
             <button className="btn btn-secondary btn-sm" onClick={fetchAll}>🔄 Refresh Data</button>
+            <SessionButton session={session} onChange={reloadSession} />
           </div>
         </header>
 
