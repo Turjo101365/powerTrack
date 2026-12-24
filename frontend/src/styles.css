@@ -7,61 +7,7 @@
 @import './styles/hero.css';
 @import './styles/kpi.css';
 @import './styles/panels.css';
-
-/* ===== Buttons & Controls ===== */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 20px;
-  border-radius: var(--radius-md);
-  font-family: var(--font-heading);
-  font-size: 0.85rem;
-  font-weight: 700;
-  cursor: pointer;
-  border: none;
-  transition: all 0.2s ease;
-  user-select: none;
-}
-
-.btn-primary {
-  background: var(--brand-gradient);
-  color: #ffffff;
-  box-shadow: var(--shadow-sm);
-}
-
-.btn-primary:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-md);
-}
-
-.btn-secondary {
-  background: var(--bg-card);
-  color: var(--text-body);
-  border: 1px solid var(--border-color);
-}
-
-.btn-secondary:hover {
-  background: var(--bg-card-hover);
-  border-color: var(--border-focus);
-  color: var(--text-title);
-}
-
-.btn-sm {
-  padding: 6px 14px;
-  font-size: 0.78rem;
-}
-
-.btn-danger {
-  background: var(--rose-main);
-  color: #ffffff;
-}
-
-.btn-success {
-  background: var(--emerald-main);
-  color: #ffffff;
-}
+@import './styles/controls.css';
 
 /* ===== Data Tables ===== */
 .table-responsive {
