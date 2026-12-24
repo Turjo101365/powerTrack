@@ -33,7 +33,8 @@ export default function App() {
         if (!r.ok) throw new Error('Telemetry request failed')
         const readings = await r.json()
         if (!Array.isArray(readings)) throw new Error('Invalid telemetry response')
-        setList(readings)
+        // The API sends the newest first; charts and tables expect the oldest first
+        setList([...readings].reverse())
         setTelemetryStatus(readings.length ? 'ready' : 'empty')
       })
       .catch(() => {
