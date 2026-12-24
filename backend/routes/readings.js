@@ -8,6 +8,10 @@ const { finiteNumber } = require('../lib/numbers');
 const router = express.Router();
 const fetch = global.fetch || require('node-fetch');
 
+// ?device_id=... limits an answer to one device; without it all devices are included
+const deviceOf = req => (typeof req.query.device_id === 'string' && req.query.device_id ? req.query.device_id : null);
+const readLog = device => parseLogLines(Infinity).filter(r => !device || r.device_id === device);
+
 router.post('/api/readings', async (req, res) => {
   try {
     const { device_id, voltage, current, power_watts } = req.body || {};
@@ -87,11 +91,12 @@ router.get('/api/readings', async (req, res) => {
       return res.status(400).json({ error: 'limit must be a positive integer' });
     }
     const limit = Math.min(1000, requestedLimit);
+    const device = deviceOf(req);
     if (pool) {
-      const { rows } = await pool.query('SELECT * FROM readings ORDER BY recorded_at DESC LIMIT $1', [limit]);
+      const { rows } = await pool.query('SELECT * FROM readings WHERE $2::text IS NULL OR device_id = $2 ORDER BY recorded_at DESC LIMIT $1', [limit, device]);
       return res.json(rows);
     }
-    const rows = parseLogLines(limit).reverse(); // oldest first
+    const rows = readLog(device).slice(-limit).reverse();
     return res.json(rows);
   } catch (err) {
     console.error('GET /api/readings error', err);
@@ -102,12 +107,12 @@ router.get('/api/readings', async (req, res) => {
 // GET /api/readings/latest
 router.get('/api/readings/latest', async (req, res) => {
   try {
+    const device = deviceOf(req);
     if (pool) {
-      const { rows } = await pool.query('SELECT * FROM readings ORDER BY recorded_at DESC LIMIT 1');
+      const { rows } = await pool.query('SELECT * FROM readings WHERE $1::text IS NULL OR device_id = $1 ORDER BY recorded_at DESC LIMIT 1', [device]);
       return res.json(rows[0] || null);
     }
-    const rows = parseLogLines(1);
-    return res.json(rows.length ? rows[0] : null);
+    return res.json(readLog(device).at(-1) || null);
   } catch (err) {
     console.error('GET /api/readings/latest error', err);
     return res.status(500).json({ error: 'internal' });
@@ -118,6 +123,7 @@ router.get('/api/readings/latest', async (req, res) => {
 router.get('/api/readings/range', async (req, res) => {
   try {
     const { start, end } = req.query;
+    const device = deviceOf(req);
     if (!start || !end) return res.status(400).json({ error: 'start and end query params required' });
     const startMs = Date.parse(start);
     const endMs = Date.parse(end);
@@ -129,10 +135,10 @@ router.get('/api/readings/range', async (req, res) => {
       return res.status(400).json({ error: 'Requested range cannot exceed 31 days' });
     }
     if (pool) {
-      const { rows } = await pool.query('SELECT * FROM readings WHERE recorded_at BETWEEN $1 AND $2 ORDER BY recorded_at ASC', [start, end]);
+      const { rows } = await pool.query('SELECT * FROM readings WHERE recorded_at BETWEEN $1 AND $2 AND ($3::text IS NULL OR device_id = $3) ORDER BY recorded_at ASC', [start, end, device]);
       return res.json(rows);
     }
-    const all = parseLogLines(1000000);
+    const all = readLog(device);
     const filtered = all.filter(r => {
       const recordedAtMs = Date.parse(r.recorded_at);
       return Number.isFinite(recordedAtMs) && recordedAtMs >= startMs && recordedAtMs <= endMs;
