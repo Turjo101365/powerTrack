@@ -7,7 +7,7 @@
     "start": "node index.js",
     "tunnel": "node tunnel.js",
     "apply-schema": "node apply_schema.js",
-    "test": "node --test test/*.test.js"
+    "test": "node --test --test-concurrency=1 test/*.test.js"
   },
   "dependencies": {
     "@ngrok/ngrok": "^1.7.0",

@@ -11,6 +11,8 @@ CREATE TABLE IF NOT EXISTS readings (
 
 CREATE INDEX IF NOT EXISTS idx_readings_recorded_at ON readings (recorded_at DESC);
 
+CREATE INDEX IF NOT EXISTS idx_readings_device_time ON readings (device_id, recorded_at DESC);
+
 CREATE TABLE IF NOT EXISTS predictions (
     id SERIAL PRIMARY KEY,
     prediction_type VARCHAR(30) NOT NULL,
