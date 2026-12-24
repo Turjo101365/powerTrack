@@ -1,4 +1,5 @@
 // Forecast, peak hours and anomalies from the stored readings
+const { HOME_TIME_ZONE } = require('../config');
 const { getRecentReadings } = require('./store');
 const { mean, stddev } = require('./numbers');
 
@@ -10,7 +11,7 @@ async function calculateNextDayPrediction() {
 }
 
 // The hour on the clock at home, whatever time zone the server runs in (hosts use UTC)
-const homeHour = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: process.env.HOME_TIME_ZONE || 'Asia/Dhaka' });
+const homeHour = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: HOME_TIME_ZONE });
 const hourOfDay = time => Number(homeHour.format(new Date(time)));
 
 async function calculatePeakHours() {
