@@ -33,7 +33,8 @@ async function calculatePeakHours() {
 async function analyzeAnomaly(reading) {
   const latest = reading || (await getRecentReadings(1))[0];
   if (!latest) return null;
-  const readings = (await getRecentReadings(200)).map(r => Number(r.power_watts || 0));
+  // A device is compared with itself: next to a fridge every air conditioner would look like a fault
+  const readings = (await getRecentReadings(200, latest.device_id)).map(r => Number(r.power_watts || 0));
   const m = mean(readings);
   const s = stddev(readings);
   const value = Number(latest.power_watts || 0);
