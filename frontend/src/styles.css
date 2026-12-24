@@ -1,35 +1,7 @@
 /* ===== PowerTrack Executive Design System ===== */
 
 @import './styles/tokens.css';
-
-/* ===== Base Reset ===== */
-*, *::before, *::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  font-family: var(--font-body);
-  background-color: var(--bg-app);
-  color: var(--text-body);
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-heading);
-  color: var(--text-title);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-/* ===== Layout Structure ===== */
-.app-container {
-  display: flex;
-  min-height: 100vh;
-}
+@import './styles/base.css';
 
 /* ===== Sidebar ===== */
 .sidebar {
