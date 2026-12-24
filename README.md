@@ -151,6 +151,10 @@ node simulate.js                             # optional: fake readings
 
 cd backend/ml_service && pip install -r requirements.txt && python -m uvicorn app:app --port 8000
 cd frontend && npm install && npm run dev
+
+# checks (CI runs the same)
+cd backend && npm test              # 12 API tests, no database needed
+cd frontend && npm run build
 ```
 
 For the Wokwi sketch, point `API_BASE_URL` at your API (through the Wokwi gateway or an ngrok tunnel); see [wokwi-powertrack/README.md](wokwi-powertrack/README.md).
@@ -180,7 +184,7 @@ Settings come from `backend/.env`; see `backend/.env.example`.
 
 - The ML service uses a heuristic until enough hourly history exists; the training script is not wired into the API yet.
 - Relay control is optional and off by default.
-- There is no hosted deployment and no automated test suite yet.
+- There is no hosted deployment yet.
 - Screenshots use simulated readings, not a real meter.
 
 ## Security and privacy
