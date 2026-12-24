@@ -1,4 +1,5 @@
 // Reads and writes readings, predictions and alerts: in the database, or in log files without one
+const crypto = require('crypto');
 const fs = require('fs');
 const { pool, DATA_FILES } = require('../config');
 
@@ -38,7 +39,7 @@ async function saveAlert(device_id, description, severity='low') {
     await pool.query('INSERT INTO alerts(device_id, description, severity, detected_at) VALUES($1,$2,$3,$4)', [row.device_id, row.description, row.severity, row.detected_at]);
     return;
   }
-  fs.appendFileSync(DATA_FILES.alerts, JSON.stringify(row) + '\n');
+  fs.appendFileSync(DATA_FILES.alerts, JSON.stringify({ id: crypto.randomUUID(), ...row }) + '\n');
 }
 
 module.exports = { parseJsonLog, parseLogLines, getRecentReadings, savePrediction, saveAlert };
