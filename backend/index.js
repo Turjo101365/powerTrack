@@ -1,12 +1,12 @@
 const express = require('express');
 const fs = require('fs');
-const path = require('path');
 const { pool, SUPABASE_URL, SUPABASE_KEY, DATA_FILES } = require('./config');
 const { rateLimiter } = require('./middleware/rateLimiter');
 const { relayAuthorization } = require('./middleware/relayAuthorization');
 const { finiteNumber, mean, stddev } = require('./lib/numbers');
 const { parseJsonLog, parseLogLines, getRecentReadings, saveAlert } = require('./lib/store');
 const { calculateNextDayPrediction, calculatePeakHours, analyzeAnomaly } = require('./lib/analysis');
+const { ensureSchema } = require('./lib/schema');
 
 const app = express();
 // Hosts such as Render put one proxy in front; without this every visitor would share its address
@@ -455,27 +455,6 @@ app.post('/api/devices/relay', relayAuthorization, (req, res) => {
 });
 
 const port = process.env.PORT || 3000;
-
-async function ensureSchema() {
-  if (!pool) return;
-  try {
-    const schemaPath = path.join(__dirname, 'db_schema.sql');
-    if (!fs.existsSync(schemaPath)) return;
-    const schema = fs.readFileSync(schemaPath, 'utf8');
-    // Split on semicolons and run statements sequentially to avoid pg multi-statement issues
-    const statements = schema.split(/;\s*\r?\n/).map(s => s.trim()).filter(Boolean);
-    for (const st of statements) {
-      await pool.query(st);
-    }
-    await pool.query("ALTER TABLE devices ADD COLUMN IF NOT EXISTS device_id VARCHAR(50)");
-    await pool.query("ALTER TABLE devices ADD COLUMN IF NOT EXISTS label VARCHAR(100)");
-    await pool.query("ALTER TABLE devices ADD COLUMN IF NOT EXISTS registered_at TIMESTAMPTZ NOT NULL DEFAULT NOW()");
-    await pool.query("CREATE UNIQUE INDEX IF NOT EXISTS idx_devices_device_id ON devices(device_id)");
-    console.log('Database schema applied');
-  } catch (err) {
-    console.error('Failed to apply DB schema:', err.message || err);
-  }
-}
 
 async function startServer() {
   // Apply the schema before accepting requests so a newly provisioned database
